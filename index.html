@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Gear | Smart Store</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- CSS VARIABLES (THEMING) --- */
+        :root {
+            /* DARK MODE (DEFAULT) */
+            --bg-body: #050505;
+            --bg-card: #0f0f12;
+            --bg-nav: rgba(5, 5, 5, 0.9);
+            --text-main: #ffffff;
+            --text-sec: #a0a0a0;
+            --accent: #00f2ff; /* Neon Cyan */
+            --border: 1px solid rgba(0, 242, 255, 0.2);
+            --shadow: 0 0 20px rgba(0, 242, 255, 0.1);
+        }
+
+        /* LIGHT MODE OVERRIDES */
+        [data-theme="light"] {
+            --bg-body: #f4f4f9;
+            --bg-card: #ffffff;
+            --bg-nav: rgba(255, 255, 255, 0.9);
+            --text-main: #111111;
+            --text-sec: #555555;
+            --accent: #0051ff; /* Deep Blue */
+            --border: 1px solid rgba(0, 81, 255, 0.15);
+            --shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.3s, color 0.3s; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. ROBOT LOADER --- */
+        #loader {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .robot-eye {
+            width: 80px; height: 80px; border: 3px solid var(--accent);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px var(--accent); animation: pulse 1s infinite alternate;
+        }
+        .pupil { width: 20px; height: 20px; background: var(--accent); border-radius: 50%; }
+        .load-text { margin-top: 20px; font-family: 'Orbitron'; letter-spacing: 2px; color: var(--accent); }
+
+        /* --- 2. NAVBAR --- */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: var(--bg-nav); backdrop-filter: blur(10px);
+            border-bottom: var(--border); padding: 15px 0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .nav-flex { display: flex; justify-content: space-between; align-items: center; }
+        
+        .logo { font-family: 'Orbitron'; font-size: 24px; font-weight: 900; color: var(--text-main); text-decoration: none; }
+        .logo span { color: var(--accent); }
+
+        .nav-tools { display: flex; align-items: center; gap: 15px; }
+        .btn-icon { background: none; border: none; color: var(--text-main); font-size: 22px; cursor: pointer; transition: 0.3s; }
+        .btn-icon:hover { color: var(--accent); }
+        .lang-switch { font-family: 'Orbitron'; font-size: 14px; cursor: pointer; color: var(--text-main); font-weight: bold; }
+        
+        .cart-wrap { position: relative; cursor: pointer; }
+        .badge {
+            position: absolute; top: -5px; right: -8px; background: var(--accent);
+            color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 50%; font-weight: bold;
+        }
+
+        /* --- 3. HERO SECTION --- */
+        header {
+            height: 70vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; background: linear-gradient(180deg, var(--bg-body) 0%, rgba(0,0,0,0) 100%);
+            padding-top: 80px;
+        }
+        h1 { font-family: 'Orbitron'; font-size: 3rem; margin-bottom: 10px; }
+        p.subtitle { color: var(--text-sec); font-size: 1.2rem; margin-bottom: 30px; }
+        .btn-primary {
+            padding: 12px 30px; background: var(--accent); color: #fff; border: none;
+            font-family: 'Orbitron'; font-weight: bold; cursor: pointer; border-radius: 5px;
+            box-shadow: var(--shadow);
+        }
+        .btn-primary:hover { transform: scale(1.05); }
+
+        /* --- 4. SECTIONS (PHONES & ACCESSORIES) --- */
+        .section-title {
+            font-family: 'Orbitron'; font-size: 2rem; margin: 60px 0 30px;
+            border-left: 5px solid var(--accent); padding-left: 15px;
+        }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; }
+        
+        .card {
+            background: var(--bg-card); border: var(--border); border-radius: 12px;
+            padding: 20px; transition: 0.3s; position: relative; overflow: hidden;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--accent); }
+        .card img { width: 100%; height: 180px; object-fit: contain; margin-bottom: 15px; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 5px; }
+        .card .price { color: var(--accent); font-weight: bold; font-size: 1.1rem; }
+        .btn-add {
+            width: 100%; margin-top: 15px; padding: 10px; border: 1px solid var(--accent);
+            background: transparent; color: var(--accent); font-weight: bold; cursor: pointer;
+            border-radius: 5px; transition: 0.3s;
+        }
+        .btn-add:hover { background: var(--accent); color: #fff; }
+
+        /* --- 5. FOOTER --- */
+        footer {
+            margin-top: 100px; padding: 40px 0; border-top: var(--border);
+            text-align: center; background: var(--bg-card);
+        }
+        .social-link {
+            display: inline-flex; align-items: center; gap: 10px; color: var(--text-main);
+            text-decoration: none; font-size: 1.2rem; margin-top: 15px; font-weight: bold;
+        }
+        .social-link i { color: #E1306C; font-size: 1.5rem; } /* Instagram Color */
+        .copy { color: var(--text-sec); margin-top: 20px; font-size: 0.9rem; }
+
+        /* --- 6. CART SIDEBAR --- */
+        .sidebar {
+            position: fixed; top: 0; right: -100%; width: 320px; height: 100%;
+            background: var(--bg-card); border-left: var(--border); z-index: 2000;
+            padding: 20px; transition: 0.4s ease; display: flex; flex-direction: column;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.5);
+        }
+        .sidebar.active { right: 0; }
+        .sidebar-header { display: flex; justify-content: space-between; font-family: 'Orbitron'; font-size: 1.2rem; margin-bottom: 20px; }
+        .cart-items { flex: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 10px; }
+        .total-box { margin-top: 20px; font-weight: bold; color: var(--accent); font-size: 1.2rem; text-align: right; }
+        .btn-checkout { width: 100%; background: var(--text-main); color: var(--bg-body); padding: 15px; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        /* --- 7. CHATBOT --- */
+        .chat-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            background: var(--accent); color: #fff; border-radius: 50%; border: none;
+            font-size: 28px; cursor: pointer; box-shadow: 0 0 20px var(--accent); z-index: 1000;
+        }
+        .chat-window {
+            position: fixed; bottom: 100px; right: 30px; width: 300px; height: 400px;
+            background: var(--bg-card); border: var(--border); border-radius: 15px;
+            display: none; flex-direction: column; z-index: 1000; overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .chat-header { background: var(--accent); padding: 15px; color: #fff; font-weight: bold; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 8px 12px; border-radius: 10px; font-size: 14px; max-width: 80%; }
+        .bot { background: rgba(128,128,128,0.2); align-self: flex-start; }
+        .user { background: var(--accent); color: #fff; align-self: flex-end; }
+        .chat-input { display: flex; border-top: 1px solid rgba(128,128,128,0.2); }
+        .chat-input input { flex: 1; padding: 12px; border: none; background: transparent; color: var(--text-main); outline: none; }
+        .chat-input button { background: transparent; border: none; padding: 0 15px; color: var(--accent); cursor: pointer; }
+
+        /* ANIMATIONS */
+        @keyframes pulse { 0% { box-shadow: 0 0 10px var(--accent); } 100% { box-shadow: 0 0 40px var(--accent); } }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .sidebar { width: 100%; }
+            .chat-window { width: 90%; right: 5%; left: 5%; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div id="loader">
+        <div class="robot-eye"><div class="pupil"></div></div>
+        <div class="load-text">MOBILE GEAR AI</div>
+    </div>
+
+    <nav>
+        <div class="container nav-flex">
+            <a href="#" class="logo">MOBILE<span>GEAR</span></a>
+            <div class="nav-tools">
+                <button class="btn-icon" onclick="toggleTheme()">
+                    <i class="ph-bold ph-sun" id="theme-icon"></i>
+                </button>
+                <span class="lang-switch" onclick="toggleLang()">EN/HY</span>
+                <div class="cart-wrap" onclick="toggleCart()">
+                    <i class="ph-bold ph-shopping-cart btn-icon"></i>
+                    <span class="badge" id="count">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1 id="txt-hero">FUTURE TECH STORE</h1>
+            <p class="subtitle" id="txt-sub">Welcome to the Mobile Gear ecosystem.</p>
+            <button class="btn-primary" onclick="scrollToSec('phones')">EXPLORE</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title" id="title-phones">SMARTPHONES</h2>
+        <div class="grid" id="grid-phones"></div>
+
+        <h2 class="section-title" id="title-acc">ACCESSORIES</h2>
+        <div class="grid" id="grid-acc"></div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <a href="https://instagram.com/mobile_gear.am" target="_blank" class="social-link">
+                <i class="ph-bold ph-instagram-logo"></i> mobile_gear.am
+            </a>
+            <p class="copy">© 2026 Mobile Gear. All Rights Reserved. <br/> by <a href="https://smartcontentsai.github.io" target="_blank" style="outline: none; color: #0051ff; border: none;">SmartContentAI</a></p>
+        </div>
+    </footer>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span id="txt-cart">CART</span>
+            <button class="btn-icon" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cart-list"></div>
+        <div class="total-box">Total: <span id="total">0</span> ֏</div>
+        <button class="btn-checkout">CHECKOUT</button>
+    </div>
+
+    <button class="chat-btn" onclick="toggleChat()"><i class="ph-bold ph-robot"></i></button>
+    <div class="chat-window" id="chat-win">
+        <div class="chat-header">AI ASSISTANT</div>
+        <div class="chat-body" id="chat-msgs">
+            <div class="msg bot">Hello! I am Mobile Gear AI.</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="ai-in" placeholder="...">
+            <button onclick="sendMsg()"><i class="ph-bold ph-paper-plane-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // DATA
+        const phoneData = [
+            { id: 1, name: "iPhone 15 Pro", price: 450000, img: "https://placehold.co/300x300/222/00f2ff?text=iPhone+15" },
+            { id: 2, name: "Samsung S24", price: 420000, img: "https://placehold.co/300x300/222/00f2ff?text=S24+Ultra" },
+            { id: 3, name: "Pixel 8 Pro", price: 380000, img: "https://placehold.co/300x300/222/00f2ff?text=Pixel+8" }
+        ];
+        const accData = [
+            { id: 101, name: "AirPods Pro", price: 90000, img: "https://placehold.co/300x300/222/ff0055?text=AirPods" },
+            { id: 102, name: "Fast Charger", price: 15000, img: "https://placehold.co/300x300/222/ff0055?text=Charger" },
+            { id: 103, name: "Smart Case", price: 8000, img: "https://placehold.co/300x300/222/ff0055?text=Case" },
+            { id: 104, name: "PowerBank", price: 20000, img: "https://placehold.co/300x300/222/ff0055?text=PowerBank" }
+        ];
+
+        let lang = 'en';
+        let cart = [];
+
+        const txt = {
+            en: { hero: "FUTURE TECH STORE", sub: "Welcome to Mobile Gear ecosystem.", phones: "SMARTPHONES", acc: "ACCESSORIES", add: "ADD TO CART", cart: "YOUR CART" },
+            hy: { hero: "ԱՊԱԳԱՅԻ ԽԱՆՈՒԹ", sub: "Բարի գալուստ Mobile Gear էկոհամակարգ:", phones: "ՀԵՌԱԽՈՍՆԵՐ", acc: "ԱՔՍԵՍՈՒԱՐՆԵՐ", add: "ԱՎԵԼԱՑՆԵԼ", cart: "ԶԱՄԲՅՈՒՂ" }
+        };
+
+        // INIT
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+            }, 1500);
+            renderAll();
+        };
+
+        // RENDER
+        function renderAll() {
+            const t = txt[lang];
+            document.getElementById('txt-hero').innerText = t.hero;
+            document.getElementById('txt-sub').innerText = t.sub;
+            document.getElementById('title-phones').innerText = t.phones;
+            document.getElementById('title-acc').innerText = t.acc;
+            document.getElementById('txt-cart').innerText = t.cart;
+
+            renderGrid('grid-phones', phoneData);
+            renderGrid('grid-acc', accData);
+        }
+
+        function renderGrid(id, data) {
+            const el = document.getElementById(id);
+            el.innerHTML = "";
+            data.forEach(p => {
+                el.innerHTML += `
+                    <div class="card">
+                        <img src="${p.img}" alt="${p.name}">
+                        <h3>${p.name}</h3>
+                        <div class="price">${p.price.toLocaleString()} ֏</div>
+                        <button class="btn-add" onclick="add(${p.id})">${txt[lang].add}</button>
+                    </div>
+                `;
+            });
+        }
+
+        // FUNCTIONS
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.classList.replace('ph-sun', 'ph-moon');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.classList.replace('ph-moon', 'ph-sun');
+            }
+        }
+
+        function toggleLang() {
+            lang = (lang === 'en') ? 'hy' : 'en';
+            renderAll();
+        }
+
+        function scrollToSec(id) {
+            document.getElementById(id === 'phones' ? 'title-phones' : 'title-acc').scrollIntoView();
+        }
+
+        // CART LOGIC
+        function toggleCart() { document.getElementById('sidebar').classList.toggle('active'); }
+        
+        function add(id) {
+            const p = [...phoneData, ...accData].find(x => x.id === id);
+            cart.push(p);
+            updateCart();
+            document.getElementById('sidebar').classList.add('active');
+        }
+
+        function updateCart() {
+            document.getElementById('count').innerText = cart.length;
+            const list = document.getElementById('cart-list');
+            let total = 0;
+            list.innerHTML = "";
+            cart.forEach(c => {
+                total += c.price;
+                list.innerHTML += `<div class="cart-item"><span>${c.name}</span><span>${c.price} ֏</span></div>`;
+            });
+            document.getElementById('total').innerText = total.toLocaleString();
+        }
+
+        // CHATBOT
+        function toggleChat() { 
+            const w = document.getElementById('chat-win');
+            w.style.display = (w.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function sendMsg() {
+            const inp = document.getElementById('ai-in');
+            const box = document.getElementById('chat-msgs');
+            const v = inp.value.toLowerCase();
+            if(!v) return;
+
+            box.innerHTML += `<div class="msg user">${inp.value}</div>`;
+            inp.value = "";
+
+            setTimeout(() => {
+                let r = (lang === 'en') ? "Checking database..." : "Ստուգում եմ բազան...";
+                if(v.includes('iphone')) r = "iPhone 15 Pro - 450,000 ֏ (In Stock)";
+                if(v.includes('price') || v.includes('գին')) r = (lang === 'en') ? "Prices are listed on cards." : "Գները նշված են քարտերի վրա:";
+                if(v.includes('hello') || v.includes('բարև')) r = (lang === 'en') ? "hii" : "բարև ձեզ";
+
+                box.innerHTML += `<div class="msg bot">${r}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 600);
+        }
+    </script>
+</body>
+</html>
